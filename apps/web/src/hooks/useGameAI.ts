@@ -5,7 +5,7 @@ import { selectMove } from '../game/ai/heuristicAi'
 import type { AiLevel } from '@hansu/shared'
 import { requestKatagoMove, toBoardMoves, toBoardSize } from '../services/katagoApi'
 
-/** KataGo strength used for every game until a level picker exists (2 = 초급). */
+/** Fixed until a level picker exists (2 = 초급) */
 const KATAGO_LEVEL: AiLevel = 2
 
 function isKatagoMode(mode: string): boolean {
@@ -33,7 +33,6 @@ export function useGameAI(state: GameState, dispatch: React.Dispatch<GameAction>
     aiThinking.current = true
 
     if (isKatagoMode(state.aiMode)) {
-      // KataGo via backend API (async)
       const s = stateRef.current
 
       Promise.resolve()
@@ -43,8 +42,7 @@ export function useGameAI(state: GameState, dispatch: React.Dispatch<GameAction>
           else dispatch({ type: 'PLACE_STONE', x: move.x, y: move.y })
         })
         .catch((err) => {
-          // The backend may be down or the engine not started. Fall back to the
-          // local AI so the game stays playable instead of silently passing.
+          // Keep the game playable when the backend is down
           console.warn('KataGo unavailable, using local AI:', err)
           const prevBoard =
             s.history.length > 0 ? s.history[s.history.length - 1] : null

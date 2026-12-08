@@ -1,19 +1,15 @@
 import type { GtpColor, GtpMove } from '@hansu/shared'
 
-/** 엔진에 보내는 분석 요청 (서버 내부용) */
 export interface EngineQuery {
   boardSize: number
   komi: number
-  /** 지금까지의 수순. 패스는 "pass" */
   moves?: GtpMove[]
-  /** 수순 없이 미리 놓인 돌 (사활 문제 등) */
+  /** 사활 문제처럼 수순 없이 놓인 돌 */
   initialStones?: GtpMove[]
   initialPlayer?: GtpColor
   /** 탐색량. 없으면 analysis.cfg의 maxVisits */
   maxVisits?: number
-  /** 판의 각 점이 누구 땅인지 (계가용) */
   includeOwnership?: boolean
-  /** 신경망이 본 각 점의 착수 확률 (약한 AI 착수용) */
   includePolicy?: boolean
 }
 
@@ -38,11 +34,8 @@ export interface EngineCandidate {
 
 /** 엔진 분석 결과. 승률·집 차이·소유권은 모두 흑 기준으로 바꿔 둔다 */
 export interface EngineAnalysis {
-  /** 이 국면에서 둘 차례 */
   currentPlayer: GtpColor
-  /** 흑 승률 0~1 */
   blackWinRate: number
-  /** 흑이 앞선 집 수 (음수면 백 우세) */
   blackLead: number
   visits: number
   candidates: EngineCandidate[]

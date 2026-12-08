@@ -53,7 +53,6 @@ export function useKataGoAnalysis(
     !state.gameOver
 
   // The engine replays the whole game per query, so only the move count matters.
-  // Komi is fixed to 6.5 on the server, so it is not part of the position.
   const moveCount = state.moves.length
   const size = state.size
   const signature = `${size}|${moveCount}`

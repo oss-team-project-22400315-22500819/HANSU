@@ -65,7 +65,7 @@ export function formatMargin(black: number, white: number): string {
   return `${black > white ? 'B' : 'W'}+${margin}`
 }
 
-/** 계가 신청이 가능한 최소 수 (19줄 150수 기준으로 판 넓이에 비례: 19→150, 13→70, 9→34). 연속 패스로 끝날 때는 제한 없음 */
+/** 계가 신청 최소 수. 19줄 150수를 판 넓이에 비례 (13→70, 9→34) */
 export function minCountMoves(size: number): number {
   return Math.round((150 * size * size) / 361)
 }

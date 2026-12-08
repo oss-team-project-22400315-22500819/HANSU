@@ -8,7 +8,6 @@ export type Stone = 0 | 1 | -1 // 0=빈 점, 1=흑, -1=백
 export type Player = 1 | -1
 export type Board = Stone[][]
 
-/** (x, y)의 상하좌우 이웃 중 판 안에 있는 점 */
 export function getNeighbors(x: number, y: number, size: number): [number, number][] {
   const r: [number, number][] = []
   if (x > 0) r.push([x - 1, y])
@@ -66,7 +65,7 @@ export function placeStone(
   prevBoard: Board | null,
 ): { board: Board; captured: number } | null {
   const size = board.length
-  if (board[y]![x] !== 0) return null // 이미 돌이 있음
+  if (board[y]![x] !== 0) return null
 
   const next = cloneBoard(board)
   next[y]![x] = player
@@ -93,7 +92,7 @@ export function placeStone(
   return { board: next, captured }
 }
 
-/** 수순을 처음부터 두어 지금 판을 만든다. 둘 수 없는 수가 있으면 그 순서(index)를 알려 준다 */
+/** 둘 수 없는 수가 있으면 그 index를 돌려준다 */
 export function replayMoves(
   moves: readonly BoardMove[],
   size: number,

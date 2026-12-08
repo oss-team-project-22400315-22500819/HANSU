@@ -31,7 +31,6 @@ function startEngine(): void {
 
 startEngine()
 
-// Ctrl+C로 서버를 끌 때 KataGo도 함께 정리
 process.on('SIGINT', async () => {
   await engine.stop()
   process.exit(0)
