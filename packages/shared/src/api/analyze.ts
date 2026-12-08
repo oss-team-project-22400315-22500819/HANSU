@@ -26,6 +26,8 @@ export interface AnalyzeResponse {
   blackWinRate: number
   /** 흑이 앞선 집 수. 음수면 백 우세 */
   blackLead: number
+  /** 실제로 탐색한 횟수 (탐색량은 서버가 정한다) */
+  visits: number
   /** 추천 수, 좋은 순서로 최대 3개 */
   candidates: Candidate[]
 }

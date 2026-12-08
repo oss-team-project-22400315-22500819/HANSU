@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameState } from '../game/types'
-import { moveToGtp } from '../game/gtpCoords'
-import { analyzePosition, type AnalysisMove } from '../services/katagoApi'
+import type { Candidate } from '@hansu/shared'
+import { analyzePosition, toBoardMoves, toBoardSize } from '../services/katagoApi'
 
 export interface AiAnalysis {
   /** Win rate for black, 0..1, from the engine's MCTS search. */
@@ -9,7 +9,8 @@ export interface AiAnalysis {
   /** Score lead for black in points. */
   blackLead: number
   visits: number
-  bestMoves: AnalysisMove[]
+  /** Up to three recommended moves for the player to move, best first. */
+  candidates: Candidate[]
   /** Position signature this result belongs to, used to discard stale results. */
   signature: string
 }
@@ -24,24 +25,9 @@ export interface KataGoAnalysisState {
 }
 
 const DEBOUNCE_MS = 350
-const MAX_VISITS = 400
 
 function isKatagoMode(mode: GameState['aiMode']): boolean {
   return mode === 'katago-black' || mode === 'katago-white'
-}
-
-/**
- * Converts the move list to KataGo's analysis format.
- *
- * Passes must be kept: the analysis engine replays the sequence and derives whose
- * turn it is from the move count, so dropping a pass would silently swap colours
- * for every subsequent move.
- */
-export function buildAnalysisMoves(state: GameState): [string, string][] {
-  return state.moves.map((m) => [
-    m.player === 1 ? 'B' : 'W',
-    m.pass ? 'pass' : moveToGtp(m.x, m.y, state.size),
-  ])
 }
 
 /**
@@ -67,10 +53,10 @@ export function useKataGoAnalysis(
     !state.gameOver
 
   // The engine replays the whole game per query, so only the move count matters.
+  // Komi is fixed to 6.5 on the server, so it is not part of the position.
   const moveCount = state.moves.length
   const size = state.size
-  const komi = state.komi
-  const signature = `${size}|${komi}|${moveCount}`
+  const signature = `${size}|${moveCount}`
 
   useEffect(() => {
     if (!active) return
@@ -78,20 +64,17 @@ export function useKataGoAnalysis(
     const requestId = ++requestRef.current
     const timer = setTimeout(() => {
       setPending(true)
-      analyzePosition(size, buildAnalysisMoves(state), komi, MAX_VISITS)
+      Promise.resolve()
+        .then(() => analyzePosition(toBoardSize(size), toBoardMoves(state.moves)))
         .then((res) => {
           // Ignore responses superseded by a newer position.
           if (requestId !== requestRef.current) return
-          if (!res.success || typeof res.blackWinRate !== 'number') {
-            setError(res.error ?? '분석 엔진이 승률을 보내지 않았습니다')
-            return
-          }
           setError(null)
           setResult({
             blackWinRate: res.blackWinRate,
-            blackLead: res.blackLead ?? 0,
-            visits: res.visits ?? 0,
-            bestMoves: res.moves ?? [],
+            blackLead: res.blackLead,
+            visits: res.visits,
+            candidates: res.candidates,
             signature,
           })
         })
@@ -108,7 +91,7 @@ export function useKataGoAnalysis(
     // `state` is intentionally excluded: it changes identity every render while
     // the query only depends on the position and settings.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, moveCount, size, komi, signature])
+  }, [active, moveCount, size, signature])
 
   // Derive rather than reset: a result for a different position is simply not used.
   const fresh = active && result?.signature === signature ? result : null

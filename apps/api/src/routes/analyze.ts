@@ -37,6 +37,7 @@ export async function handleAnalyze(req: Request, deps: AppDeps): Promise<Respon
       toPlay: analysis.currentPlayer === 'B' ? 1 : -1,
       blackWinRate: analysis.blackWinRate,
       blackLead: analysis.blackLead,
+      visits: analysis.visits,
       candidates,
     }
     return json(res)
