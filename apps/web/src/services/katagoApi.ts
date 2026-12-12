@@ -27,7 +27,7 @@ export function toBoardSize(size: number): BoardSize {
 }
 
 /** Vite's dev proxy answers 502 with an empty body when the backend is down. */
-async function readJson<T>(res: Response): Promise<T> {
+export async function readJson<T>(res: Response): Promise<T> {
   const text = await res.text()
   if (!text) {
     throw new Error(
