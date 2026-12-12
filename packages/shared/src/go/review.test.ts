@@ -20,39 +20,44 @@ describe('한 수 평가', () => {
     expect(r.better).toBeNull()
   })
 
-  test('흑이 승률을 7%p 넘게 잃으면 아쉬운 수', () => {
-    const r = reviewMove(pos(0, 0.6, 2, { pass: false, x: 2, y: 2 }), pos(1, 0.5, 1.5), black(4, 4))
+  test('승률을 10%p 잃는 정도는 좋은 수로 본다', () => {
+    expect(reviewMove(pos(0, 0.6, 2), pos(1, 0.5, 1.5), black(4, 4)).kind).toBe('good')
+  })
+
+  test('흑이 승률을 20%p 넘게 잃으면 아쉬운 수', () => {
+    const r = reviewMove(pos(0, 0.7, 4, { pass: false, x: 2, y: 2 }), pos(1, 0.45, 1), black(4, 4))
     expect(r.kind).toBe('inaccuracy')
-    expect(r.winRateLoss).toBeCloseTo(0.1)
+    expect(r.winRateLoss).toBeCloseTo(0.25)
     expect(r.better).toEqual({ pass: false, x: 2, y: 2 })
   })
 
   test('백은 흑 승률이 오르면 손해', () => {
-    const r = reviewMove(pos(1, 0.4, -2), pos(2, 0.7, 3), white(3, 3))
+    const r = reviewMove(pos(1, 0.3, -4), pos(2, 0.7, 3), white(3, 3))
     expect(r.kind).toBe('mistake')
-    expect(r.winRateLoss).toBeCloseTo(0.3)
-    expect(r.leadLoss).toBeCloseTo(5)
+    expect(r.winRateLoss).toBeCloseTo(0.4)
+    expect(r.leadLoss).toBeCloseTo(7)
   })
 
   test('승부가 기울어 승률이 안 변해도 집을 크게 잃으면 실수', () => {
-    const r = reviewMove(pos(0, 0.99, 30), pos(1, 0.98, 22), black(0, 0))
+    const r = reviewMove(pos(0, 0.99, 30), pos(1, 0.98, 14), black(0, 0))
     expect(r.kind).toBe('mistake')
   })
 
-  test('집을 3집 이상 잃으면 아쉬운 수', () => {
-    expect(reviewMove(pos(0, 0.99, 30), pos(1, 0.99, 26.5), black(0, 0)).kind).toBe('inaccuracy')
+  test('집을 10집 이상 잃으면 아쉬운 수, 그보다 적으면 좋은 수', () => {
+    expect(reviewMove(pos(0, 0.99, 30), pos(1, 0.99, 19), black(0, 0)).kind).toBe('inaccuracy')
+    expect(reviewMove(pos(0, 0.99, 30), pos(1, 0.99, 22), black(0, 0)).kind).toBe('good')
   })
 
   test('추천 수와 같은 자리면 더 좋은 수를 보여 주지 않는다', () => {
-    const r = reviewMove(pos(0, 0.6, 2, { pass: false, x: 4, y: 4 }), pos(1, 0.4, 0), black(4, 4))
+    const r = reviewMove(pos(0, 0.7, 2, { pass: false, x: 4, y: 4 }), pos(1, 0.3, 0), black(4, 4))
     expect(r.kind).toBe('mistake')
     expect(r.better).toBeNull()
   })
 
   test('패스 추천과 패스는 같은 수로 본다', () => {
     const passMove: BoardMove = { x: 0, y: 0, player: 1, pass: true }
-    expect(reviewMove(pos(0, 0.6, 2, { pass: true }), pos(1, 0.4, 0), passMove).better).toBeNull()
-    expect(reviewMove(pos(0, 0.6, 2, { pass: true }), pos(1, 0.4, 0), black(1, 1)).better).toEqual({ pass: true })
+    expect(reviewMove(pos(0, 0.7, 2, { pass: true }), pos(1, 0.3, 0), passMove).better).toBeNull()
+    expect(reviewMove(pos(0, 0.7, 2, { pass: true }), pos(1, 0.3, 0), black(1, 1)).better).toEqual({ pass: true })
   })
 
   test('승률이 오른 수는 손실 0', () => {
@@ -68,7 +73,7 @@ describe('대국 전체', () => {
     [0, pos(0, 0.55, 1)],
     [1, pos(1, 0.56, 1.2)],
     [2, pos(2, 0.57, 1.3)],
-    [3, pos(3, 0.3, -3, { pass: false, x: 5, y: 5 })],
+    [3, pos(3, 0.2, -6, { pass: false, x: 5, y: 5 })],
     [4, pos(4, 0.6, 2)],
   ])
 

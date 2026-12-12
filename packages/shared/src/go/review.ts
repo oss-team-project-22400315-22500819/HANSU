@@ -13,10 +13,10 @@ export interface MoveReview {
   better: MovePoint | null
 }
 
-export const MISTAKE_WIN_RATE = 0.15
-export const MISTAKE_LEAD = 6
-export const INACCURACY_WIN_RATE = 0.07
-export const INACCURACY_LEAD = 3
+export const MISTAKE_WIN_RATE = 0.3
+export const MISTAKE_LEAD = 15
+export const INACCURACY_WIN_RATE = 0.2
+export const INACCURACY_LEAD = 10
 
 function samePoint(a: MovePoint, m: BoardMove): boolean {
   if (a.pass) return Boolean(m.pass)
