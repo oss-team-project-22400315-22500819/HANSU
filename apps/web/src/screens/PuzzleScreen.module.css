@@ -27,10 +27,10 @@
 }
 
 .board {
-  aspect-ratio: 240 / 200;
+  aspect-ratio: var(--board-ratio, 1.2);
   flex-shrink: 0;
-  /* 360px ≈ header, question, feedback card and button; keeps the button on short screens */
-  width: min(100%, calc((100dvh - 360px) * 1.2));
+  width: min(100%, calc((100dvh - 380px) * var(--board-ratio, 1.2)));
+  max-height: calc(100dvh - 380px);
   align-self: center;
 }
 
@@ -40,8 +40,22 @@
   display: block;
 }
 
-.pointBtn {
-  cursor: pointer;
+.pointTarget:focus,
+.pointTarget:focus-visible {
+  outline: none;
+}
+
+.sourceLink {
+  align-self: center;
+  font-size: 12px;
+  color: var(--ink-faint);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.sourceLink:hover {
+  color: var(--ink-muted);
+  text-decoration: underline;
 }
 
 .feedbackCard {
