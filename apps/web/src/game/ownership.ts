@@ -10,10 +10,6 @@ import type { Board, Stone } from './types'
 import { getNeighbors } from './board'
 import { findGroup } from './logic'
 
-// ────────────────────────────────────────────
-// Types
-// ────────────────────────────────────────────
-
 export interface GroupVitality {
   color: Stone
   stones: Set<string>
@@ -35,10 +31,6 @@ export interface OwnershipResult {
   blackScore: number
   whiteScore: number
 }
-
-// ────────────────────────────────────────────
-// Phase 1: Group Vitality Analysis
-// ────────────────────────────────────────────
 
 /**
  * Count real eyes for a group.
@@ -167,10 +159,6 @@ function analyzeVitality(board: Board): Map<string, GroupVitality> {
   return vitalityMap
 }
 
-// ────────────────────────────────────────────
-// Phase 2: Seki Detection
-// ────────────────────────────────────────────
-
 /**
  * Detect seki (mutual life) situations.
  * Seki: adjacent groups of different colors that share liberties,
@@ -191,7 +179,6 @@ function detectSeki(
     for (let x = 0; x < size; x++) {
       if (board[y][x] !== 0 || visited[y][x]) continue
 
-      // BFS to find empty region
       const region: [number, number][] = []
       const borderGroups = new Set<GroupVitality>()
       const q: [number, number][] = [[x, y]]
@@ -230,10 +217,6 @@ function detectSeki(
 
   return sekiStones
 }
-
-// ────────────────────────────────────────────
-// Phase 3: Influence Propagation
-// ────────────────────────────────────────────
 
 /**
  * Build influence maps from stones, weighted by group health.
@@ -303,10 +286,6 @@ function buildInfluence(
   return { bInf, wInf }
 }
 
-// ────────────────────────────────────────────
-// Phase 4: Territory Estimation
-// ────────────────────────────────────────────
-
 /**
  * Estimate territory from definite surrounded regions.
  * Only counts empty regions bordered exclusively by one ALIVE color.
@@ -357,10 +336,6 @@ function estimateDefiniteTerritory(
   return { black, white, map }
 }
 
-// ────────────────────────────────────────────
-// Phase 5: Edge and Corner Corrections
-// ────────────────────────────────────────────
-
 /**
  * Apply edge/corner corrections to ownership.
  * - Corner influence is stronger (stones project more influence into corners)
@@ -399,10 +374,6 @@ function applyEdgeCorrections(
   }
 }
 
-// ────────────────────────────────────────────
-// Main Entry Point
-// ────────────────────────────────────────────
-
 /**
  * Full ownership analysis pipeline.
  * Returns per-point ownership, territory map, dead stones, and scores.
@@ -414,13 +385,10 @@ export function analyzeOwnership(
 ): OwnershipResult {
   const size = board.length
 
-  // Phase 1: Analyze all groups
   const vitality = analyzeVitality(board)
 
-  // Phase 2: Detect seki
   const sekiStones = detectSeki(board, vitality, size)
 
-  // Update seki group status
   for (const k of sekiStones) {
     const v = vitality.get(k)
     if (v) {
@@ -429,10 +397,8 @@ export function analyzeOwnership(
     }
   }
 
-  // Phase 3: Build influence maps
   const { bInf, wInf } = buildInfluence(board, vitality, sekiStones, size)
 
-  // Phase 4: Compute ownership map
   const ownership = Array.from({ length: size }, () => Array(size).fill(0))
 
   for (let y = 0; y < size; y++) {
@@ -442,7 +408,6 @@ export function analyzeOwnership(
         if (!v) {
           ownership[y][x] = board[y][x]
         } else if (v.status === 'dead') {
-          // Dead stone: ownership goes to opponent
           ownership[y][x] = -v.color
         } else if (v.status === 'seki') {
           // Seki: neutral, slight home-field advantage
@@ -451,7 +416,6 @@ export function analyzeOwnership(
           // Dying: partial ownership, leaning opponent
           ownership[y][x] = v.color * v.health * 0.5
         } else {
-          // Alive: full ownership
           ownership[y][x] = v.color
         }
       } else {
@@ -462,7 +426,6 @@ export function analyzeOwnership(
     }
   }
 
-  // Phase 5: Edge corrections
   applyEdgeCorrections(ownership, board, vitality, size)
 
   // Phase 6: Compute definite territory (for territory map)
@@ -480,7 +443,6 @@ export function analyzeOwnership(
     }
   }
 
-  // Collect dead stones
   const deadStones: OwnershipResult['deadStones'] = []
   const seen = new Set<string>()
   for (const [k, v] of vitality) {
@@ -491,7 +453,6 @@ export function analyzeOwnership(
     }
   }
 
-  // Compute scores
   let ownershipSum = 0
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++)

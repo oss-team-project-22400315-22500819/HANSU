@@ -126,27 +126,24 @@ function evaluateMove(
   size: number,
   moveNumber: number
 ): number {
-  // Can't play there
   if (board[y][x] !== 0) return -Infinity
 
-  // Don't fill own eye
   if (isEye(board, x, y, player, size)) return -Infinity
 
-  // Check legality
   const result = placeStone(board, x, y, player, prevBoard)
   if (!result) return -Infinity
 
   let score = 0
   const opponent = -player as Stone
 
-  // ── Tactical: Captures ──
+  // Tactical: Captures
   if (result.captured > 0) {
     score += result.captured * 40
     // Extra bonus for capturing last liberty (killing a group)
     score += 20
   }
 
-  // ── Tactical: Save own groups in atari ──
+  // Tactical: Save own groups in atari
   for (const [nx, ny] of getNeighbors(x, y, size)) {
     if (board[ny][nx] === player) {
       const oldGroup = findGroup(board, nx, ny)
@@ -161,7 +158,7 @@ function evaluateMove(
     }
   }
 
-  // ── Tactical: Put opponent groups in atari ──
+  // Tactical: Put opponent groups in atari
   for (const [nx, ny] of getNeighbors(x, y, size)) {
     if (result.board[ny][nx] === opponent) {
       const group = findGroup(result.board, nx, ny)
@@ -171,7 +168,7 @@ function evaluateMove(
     }
   }
 
-  // ── Tactical: Prevent self-atari ──
+  // Tactical: Prevent self-atari
   const ownGroup = findGroup(result.board, x, y)
   if (ownGroup.liberties.size <= 1) {
     score -= 50 // self-atari is terrible (unless it captures)
@@ -181,7 +178,7 @@ function evaluateMove(
     score += ownGroup.liberties.size * 2
   }
 
-  // ── Tactical: Attack opponent groups with few liberties ──
+  // Tactical: Attack opponent groups with few liberties
   const checkedOppGroups = new Set<string>()
   for (const [nx, ny] of getNeighbors(x, y, size)) {
     if (board[ny][nx] === opponent) {
@@ -196,18 +193,18 @@ function evaluateMove(
     }
   }
 
-  // ── Strategic: Connectivity ──
+  // Strategic: Connectivity
   const nbs = getNeighbors(x, y, size)
   const friendlyCount = nbs.filter(([nx, ny]) => board[ny][nx] === player).length
   score += friendlyCount * 5
 
-  // ── Strategic: Shape ──
+  // Strategic: Shape
   score += shapeValue(board, x, y, player, size)
 
-  // ── Strategic: Position ──
+  // Strategic: Position
   score += positionalValue(x, y, size, moveNumber)
 
-  // ── Strategic: Reduce opponent liberties ──
+  // Strategic: Reduce opponent liberties
   for (const [nx, ny] of nbs) {
     if (board[ny][nx] === opponent) score += 2
   }

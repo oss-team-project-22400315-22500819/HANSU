@@ -9,7 +9,7 @@ export function evaluate(
 ): { black: number; white: number; blackTerritory: number; whiteTerritory: number; blackInfluence: number; whiteInfluence: number; winRate: number } {
   const size = board.length
 
-  // ── 1. BFS influence: stones radiate through empty points ──
+  // 1. BFS influence: stones radiate through empty points
   const bInf = Array.from({ length: size }, () => Array(size).fill(0))
   const wInf = Array.from({ length: size }, () => Array(size).fill(0))
 
@@ -49,7 +49,7 @@ export function evaluate(
   propagate(bInf)
   propagate(wInf)
 
-  // ── 2. Ownership map: like KataGo, each point ∈ [-1, +1] ──
+  // 2. Ownership map: like KataGo, each point ∈ [-1, +1]
   let blackTerritory = 0
   let whiteTerritory = 0
   let blackInfluence = 0
@@ -70,7 +70,7 @@ export function evaluate(
     }
   }
 
-  // ── 3. Score: ownership sum for all intersections ──
+  // 3. Score: ownership sum for all intersections
   let ownershipSum = 0
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -84,7 +84,7 @@ export function evaluate(
   const black = Math.round((scoreDiff + size * size + 1) / 2)
   const white = size * size + 1 - black
 
-  // ── 4. Win rate from score diff ──
+  // 4. Win rate from score diff
   const winRate = 1 / (1 + Math.exp(-scoreDiff / 8))
 
   return {
