@@ -4,6 +4,7 @@ import type { GameRecord } from '../game/types'
 import { useGameContext } from '../hooks/useGameContext'
 import { useGameAI } from '../hooks/useGameAI'
 import { useGameAutoSave } from '../hooks/useGameAutoSave'
+import { useReviewAnalysis } from '../hooks/useReviewAnalysis'
 import EvalSheet from './game/EvalSheet'
 import GameMenu from './game/GameMenu'
 import GameBoardView from './game/GameBoardView'
@@ -38,6 +39,7 @@ export default function GameScreen({
 
   useGameAI(state, dispatch, aiLevel)
   useGameAutoSave(state)
+  const reviewAnalysis = useReviewAnalysis(state)
 
   useEffect(() => {
     if (pendingRecord) {
@@ -65,6 +67,8 @@ export default function GameScreen({
       ) : view === 'review' ? (
         <ReviewView
           state={state}
+          analysis={reviewAnalysis}
+          playerColor={playerColor}
           onBack={() => dispatch({ type: 'EXIT_REVIEW' })}
           onOpenMenu={() => setMenuOpen(true)}
         />
