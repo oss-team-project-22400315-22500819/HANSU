@@ -7,6 +7,7 @@ export * from './go/board'
 export * from './go/count'
 export * from './go/puzzle'
 export * from './go/hint'
+export * from './go/review'
 export * from './ai/level'
 export type { ApiError } from './api/error'
 export type { HealthResponse } from './api/health'
@@ -21,3 +22,4 @@ export type {
   PuzzleSummary,
   PuzzleView,
 } from './api/puzzle'
+export type { ReviewPosition, ReviewRequest } from './api/review'
