@@ -4,6 +4,7 @@ import type { GameRecord } from '../game/types'
 import { useGameContext } from '../hooks/useGameContext'
 import { useGameAI } from '../hooks/useGameAI'
 import { useGameAutoSave } from '../hooks/useGameAutoSave'
+import EvalSheet from './game/EvalSheet'
 import GameMenu from './game/GameMenu'
 import GameBoardView from './game/GameBoardView'
 import ResultView from './game/ResultView'
@@ -33,6 +34,7 @@ export default function GameScreen({
   const { state, dispatch } = useGameContext()
   const [resultClosed, setResultClosed] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [evalOpen, setEvalOpen] = useState(false)
 
   useGameAI(state, dispatch, aiLevel)
   useGameAutoSave(state)
@@ -78,12 +80,21 @@ export default function GameScreen({
         />
       )}
       {(view === 'play' || view === 'review') && (
-        <GameMenu
-          state={state}
-          variant={view === 'review' ? 'review' : state.gameOver ? 'finished' : 'play'}
-          open={menuOpen}
-          onClose={() => setMenuOpen(false)}
-        />
+        <>
+          <GameMenu
+            state={state}
+            variant={view === 'review' ? 'review' : state.gameOver ? 'finished' : 'play'}
+            open={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            onOpenEval={() => setEvalOpen(true)}
+          />
+          <EvalSheet
+            open={evalOpen}
+            onClose={() => setEvalOpen(false)}
+            state={state}
+            playerColor={playerColor}
+          />
+        </>
       )}
     </main>
   )

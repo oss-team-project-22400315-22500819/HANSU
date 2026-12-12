@@ -11,10 +11,11 @@ interface GameMenuProps {
   variant: 'play' | 'review' | 'finished'
   open: boolean
   onClose: () => void
+  onOpenEval: () => void
 }
 
 /** Bottom sheet behind the ⋯ button; keeps rarely used actions off the main screen. */
-export default function GameMenu({ state, variant, open, onClose }: GameMenuProps) {
+export default function GameMenu({ state, variant, open, onClose, onOpenEval }: GameMenuProps) {
   const { dispatch } = useGameContext()
   const { saveSGF } = useGamePersistence(state)
   const ref = useRef<HTMLDialogElement>(null)
@@ -59,8 +60,12 @@ export default function GameMenu({ state, variant, open, onClose }: GameMenuProp
             </button>
           </>
         )}
-        {/* Placeholder until KataGo analysis (useKataGoAnalysis) is wired back in */}
-        <button type="button" className={item} disabled={noMoves}>
+        <button
+          type="button"
+          className={item}
+          disabled={noMoves}
+          onClick={() => act(onOpenEval)}
+        >
           형세 판단 보기
         </button>
         {variant !== 'finished' && (
