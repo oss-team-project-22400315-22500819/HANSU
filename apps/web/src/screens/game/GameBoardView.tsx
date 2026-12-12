@@ -120,17 +120,29 @@ function StatusCard({
   playerColor: Player | null
   hint: HintController
 }) {
+  if (state.countingMode === 'loading') {
+    return (
+      <div className={`${ui.card} ${styles.countStatus}`}>
+        <p className={ui.cardTitle}>집을 세는 중이에요</p>
+        <p className={styles.hintErrorMeta}>KataGo가 죽은 돌과 집을 살펴보고 있어요</p>
+      </div>
+    )
+  }
+
   if (state.countingMode === 'requested') {
     const black = state.countingBlackScore
     const white = state.countingWhiteScore
     const verdict =
-      black > white ? `흑 ${black - white}집 승` : white > black ? `백 ${white - black}집 승` : '무승부'
+      black > white ? `흑 ${Math.abs(black - white)}집 승` : white > black ? `백 ${Math.abs(black - white)}집 승` : '무승부'
     return (
       <div className={`${ui.card} ${styles.countStatus}`}>
         <p className={ui.cardTitle}>
           흑 {black}집 · 백 {white}집 (덤 {state.komi} 포함)
         </p>
         <p className={ui.cardText}>{verdict}</p>
+        {state.countingSource === 'local' && (
+          <p className={styles.hintErrorMeta}>KataGo로 세지 못해 간이 계산으로 셌어요</p>
+        )}
       </div>
     )
   }
@@ -198,6 +210,25 @@ export default function GameBoardView({
           onClick={() => dispatch({ type: 'ACCEPT_COUNT' })}
         >
           결과 확인
+        </button>
+        <button
+          type="button"
+          className={`${ui.btn} ${ui.btnSm} ${ui.btnPaper}`}
+          onClick={() => dispatch({ type: 'REJECT_COUNT' })}
+        >
+          계속 두기
+        </button>
+      </div>
+    )
+  } else if (state.countingMode === 'loading') {
+    actions = (
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={`${ui.btn} ${ui.btnSm} ${ui.btnInk}`}
+          disabled
+        >
+          집 세는 중…
         </button>
         <button
           type="button"

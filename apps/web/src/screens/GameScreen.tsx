@@ -3,6 +3,7 @@ import type { AiLevel } from '@hansu/shared'
 import type { GameRecord } from '../game/types'
 import { useGameContext } from '../hooks/useGameContext'
 import { useGameAI } from '../hooks/useGameAI'
+import { useCount } from '../hooks/useCount'
 import { useGameAutoSave } from '../hooks/useGameAutoSave'
 import { useReviewAnalysis } from '../hooks/useReviewAnalysis'
 import EvalSheet from './game/EvalSheet'
@@ -38,6 +39,7 @@ export default function GameScreen({
   const [evalOpen, setEvalOpen] = useState(false)
 
   useGameAI(state, dispatch, aiLevel)
+  useCount(state, dispatch)
   useGameAutoSave(state)
   const reviewAnalysis = useReviewAnalysis(state)
 

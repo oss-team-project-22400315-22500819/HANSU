@@ -22,7 +22,7 @@ export function useGameAI(
   }, [state])
 
   useEffect(() => {
-    if (state.mode !== 'play' || state.gameOver || state.aiMode === 'none') return
+    if (state.mode !== 'play' || state.gameOver || state.countingMode !== 'none' || state.aiMode === 'none') return
     const isAITurn =
       (state.aiMode === 'black' && state.currentPlayer === 1) ||
       (state.aiMode === 'white' && state.currentPlayer === -1) ||
@@ -69,5 +69,5 @@ export function useGameAI(
       }, 300)
       return () => { clearTimeout(timer); aiThinking.current = false }
     }
-  }, [state.history.length, state.currentPlayer, state.aiMode, state.mode, state.gameOver, dispatch, level])
+  }, [state.history.length, state.currentPlayer, state.aiMode, state.mode, state.gameOver, state.countingMode, dispatch, level])
 }

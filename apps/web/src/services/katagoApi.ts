@@ -5,6 +5,8 @@ import type {
   ApiError,
   BoardMove,
   BoardSize,
+  CountRequest,
+  CountResponse,
   HealthResponse,
   MoveRequest,
   MoveResponse,
@@ -75,6 +77,15 @@ export async function analyzePosition(
 ): Promise<AnalyzeResponse> {
   const req: AnalyzeRequest = { boardSize, moves }
   return post('/api/analyze', req, signal)
+}
+
+export async function countPosition(
+  boardSize: BoardSize,
+  moves: BoardMove[],
+  signal?: AbortSignal,
+): Promise<CountResponse> {
+  const req: CountRequest = { boardSize, moves }
+  return post('/api/count', req, signal)
 }
 
 export async function checkKatagoHealth(): Promise<HealthResponse> {

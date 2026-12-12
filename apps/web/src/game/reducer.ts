@@ -1,4 +1,4 @@
-import type { GameState, Move, Player } from './types'
+import type { Board, GameState, Move, Player } from './types'
 import { createEmptyBoard } from './board'
 import { placeStone } from './logic'
 import * as play from './modes/playHandler'
@@ -18,6 +18,7 @@ export type GameAction =
   | { type: 'ENTER_TRY' }
   | { type: 'EXIT_TRY' }
   | { type: 'REQUEST_COUNT' }
+  | { type: 'COUNT_RESULT'; black: number; white: number; territory: Board; deadStones: { x: number; y: number; color: 1 | -1 }[]; source: 'katago' | 'local' }
   | { type: 'ACCEPT_COUNT' }
   | { type: 'REJECT_COUNT' }
   | { type: 'CANCEL_COUNT' }
@@ -49,6 +50,7 @@ export function createInitialState(size: number, komi: number = 7.5, aiMode: 'no
     savedGameOver: false,
     savedWinner: null,
     countingMode: 'none',
+    countingSource: null,
     countingTerritory: null,
     countingRequester: null,
     countingDeadStones: [],
@@ -131,6 +133,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return tryMode.handleExitTry(state)
     case 'REQUEST_COUNT':
       return play.handleRequestCount(state)
+    case 'COUNT_RESULT':
+      return play.handleCountResult(state, action)
     case 'ACCEPT_COUNT':
       return play.handleAcceptCount(state)
     case 'REJECT_COUNT':

@@ -1,5 +1,7 @@
 import type { GameState, Player, Move } from "../types";
-import { placeStone, score, detectTerritoryDetailed } from "../logic";
+import { placeStone } from "../logic";
+import { formatMargin } from "@hansu/shared";
+import type { GameAction } from "../reducer";
 
 export function handlePlaceStone(
   state: GameState,
@@ -33,7 +35,7 @@ export function handlePlaceStone(
 }
 
 export function handleUndo(state: GameState): GameState {
-  if (state.history.length === 0) return state;
+  if (state.history.length === 0 || state.countingMode !== "none") return state;
 
   const lastUndo =
     state.moves.length > 0 ? state.moves[state.moves.length - 1] : null;
@@ -105,24 +107,17 @@ export function handlePass(state: GameState): GameState {
   const move: Move = { x: -1, y: -1, player: state.currentPlayer, pass: true, captured: 0 };
   const newPasses = state.consecutivePasses + 1;
   if (newPasses >= 2) {
-    const scores = score(state.board, state.captures, state.komi);
     return {
       ...state,
       consecutivePasses: newPasses,
-      gameOver: true,
-      gameEndReason: "pass",
-      gameResult:
-        scores.black > scores.white
-          ? `B+${Math.round(scores.black - scores.white)}`
-          : scores.white > scores.black
-            ? `W+${Math.round(scores.white - scores.black)}`
-            : "Draw",
-      winner:
-        scores.black > scores.white
-          ? 1
-          : scores.white > scores.black
-            ? -1
-            : null,
+      currentPlayer: -state.currentPlayer as Player,
+      countingMode: "loading",
+      countingSource: null,
+      countingTerritory: null,
+      countingRequester: move.player,
+      countingDeadStones: [],
+      countingBlackScore: 0,
+      countingWhiteScore: 0,
       history: [...state.history, state.board],
       moves: [...state.moves, move],
     };
@@ -150,20 +145,32 @@ export function handleResign(state: GameState): GameState {
 }
 
 export function handleRequestCount(state: GameState): GameState {
-  if (state.gameOver || state.moves.length < 2) return state;
-  const result = detectTerritoryDetailed(
-    state.board,
-    state.captures,
-    state.komi,
-  );
+  if (state.gameOver || state.moves.length < 2 || state.countingMode !== "none") return state;
+  return {
+    ...state,
+    countingMode: "loading",
+    countingSource: null,
+    countingTerritory: null,
+    countingRequester: state.currentPlayer,
+    countingDeadStones: [],
+    countingBlackScore: 0,
+    countingWhiteScore: 0,
+  };
+}
+
+export function handleCountResult(
+  state: GameState,
+  action: Extract<GameAction, { type: "COUNT_RESULT" }>,
+): GameState {
+  if (state.countingMode !== "loading") return state;
   return {
     ...state,
     countingMode: "requested",
-    countingTerritory: result.territory,
-    countingRequester: state.currentPlayer,
-    countingDeadStones: result.deadStones,
-    countingBlackScore: result.blackScore,
-    countingWhiteScore: result.whiteScore,
+    countingSource: action.source,
+    countingTerritory: action.territory,
+    countingDeadStones: action.deadStones,
+    countingBlackScore: action.black,
+    countingWhiteScore: action.white,
   };
 }
 
@@ -176,9 +183,10 @@ export function handleAcceptCount(state: GameState): GameState {
     ...state,
     gameOver: true,
     gameEndReason: "count",
-    gameResult: b > w ? `B+${Math.round(b - w)}` : w > b ? `W+${Math.round(w - b)}` : "Draw",
+    gameResult: formatMargin(b, w),
     winner: b > w ? 1 : w > b ? -1 : null,
     countingMode: "none",
+    countingSource: null,
     countingTerritory: null,
     countingRequester: null,
     countingDeadStones: [],
@@ -188,15 +196,17 @@ export function handleAcceptCount(state: GameState): GameState {
 }
 
 export function handleRejectCount(state: GameState): GameState {
-  if (state.countingMode !== "requested") return state;
+  if (state.countingMode === "none") return state;
   return {
     ...state,
     countingMode: "none",
+    countingSource: null,
     countingTerritory: null,
     countingRequester: null,
     countingDeadStones: [],
     countingBlackScore: 0,
     countingWhiteScore: 0,
+    consecutivePasses: 0,
   };
 }
 

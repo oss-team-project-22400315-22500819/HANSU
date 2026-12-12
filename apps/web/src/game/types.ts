@@ -44,7 +44,8 @@ export interface GameState {
   savedMode: 'play' | 'review'
   savedGameOver: boolean
   savedWinner: Player | null
-  countingMode: 'none' | 'requested'
+  countingMode: 'none' | 'loading' | 'requested'
+  countingSource: 'katago' | 'local' | null
   countingTerritory: Board | null
   countingRequester: Player | null
   countingDeadStones: { x: number; y: number; color: Stone }[]
