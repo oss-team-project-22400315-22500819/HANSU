@@ -1,153 +1,270 @@
-.header {
-  display: flex;
-  flex: 0 0 48px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid var(--line);
-}
-.brand {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  letter-spacing: -0.4px;
-}
-.brand span {
-  color: var(--accent);
-}
-.headerMeta {
-  color: var(--ink-muted);
-  font-size: var(--text-xs);
-}
-.back {
-  min-height: 40px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  padding: 8px 16px;
-  color: var(--ink);
-  font-size: var(--text-sm);
-}
-.back:hover {
-  background: var(--paper);
-}
-.gameArea {
+.screen {
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  grid-template-rows: minmax(0, 1fr);
-  gap: clamp(16px, 3vw, 40px);
-  padding-top: 16px;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+  overflow-y: auto;
 }
-.boardStage {
-  min-width: 0;
+.resultScreen {
+  gap: 24px;
+}
+
+/* ---- Board: takes every pixel left over, stays square ---- */
+.boardArea {
+  flex: 1 1 auto;
   min-height: 0;
-  height: 100%;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.boardViewport {
+  display: flex;
+  justify-content: center;
+}
+/* 340px ≈ top bar + player cards + status card + buttons + gaps; the board shrinks on short screens. */
+.boardWrapper {
+  width: min(100%, max(220px, calc(100dvh - 340px)));
+}
+/* 19x19: let the board reach 8px from the screen edges (screen padding is 20px). */
+.boardViewportWide {
+  margin: 0 -12px;
+}
+
+/* ---- Players ---- */
+.players {
+  display: flex;
   gap: 12px;
 }
-.boardHeading {
+.playerCard {
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  padding: 0 12px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 10px;
+}
+.activePlayer {
+  border-color: var(--bamboo);
+}
+.playerInfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.playerName {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.captures {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ---- Status card ---- */
+.status {
+  min-height: 64px;
+}
+.statusMeta {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.dot {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.dotWhite {
+  background: var(--stone-white);
+  border: 1.5px solid var(--ink);
+}
+.countStatus {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* ---- Bottom buttons ---- */
+.actions {
+  display: flex;
+  gap: 10px;
+}
+.actions > button:first-child {
+  flex: 2;
+}
+.actions > button:last-child {
+  flex: 1;
+}
+.tryActions > button:first-child {
+  flex: 1;
+}
+.tryActions > button:last-child {
+  flex: 2;
+}
+
+/* ---- Review ---- */
+.reviewProgress {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
-.boardHeading h1 {
-  margin: 0;
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-.boardHeading span {
-  font-size: var(--text-xs);
-  color: var(--ink-muted);
-}
-/* Size containment measures both available axes, keeping the board square without pushing controls offscreen. */
-.boardViewport {
-  min-width: 0;
-  min-height: 0;
-  container-type: size;
-  display: grid;
-  place-items: center;
-  padding: 0 5px 10px;
-}
-.boardWrapper {
-  width: min(100cqw, 100cqh, 760px);
-  aspect-ratio: 1;
-  padding: clamp(5px, 1.5cqw, 12px);
-  border-radius: 12px;
-  border: 1px solid #b88b51;
-  background: linear-gradient(120deg, #d6ad73, #ebc58b 45%, #c79b62);
-  box-shadow:
-    0 5px 0 #ac8050,
-    0 7px 0 #9e764a,
-    0 15px 24px -16px #60462d55,
-    inset 0 1px 1px #fff4cf;
-}
-.boardFoot {
+.progressHeader {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  font-size: 14px;
+}
+.muted {
   color: var(--ink-muted);
-  font-size: var(--text-xs);
 }
-.boardFoot span:last-child {
-  color: var(--accent);
+.reviewActions {
+  display: flex;
+  gap: 10px;
 }
-@media (max-width: 900px) and (orientation: portrait) {
-  .headerMeta {
-    display: none;
-  }
-  .gameArea {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: 10px;
-    padding-top: 10px;
-  }
-  .boardStage {
-    gap: 6px;
-  }
-  .boardHeading h1 {
-    font-size: var(--text-sm);
-  }
-  .boardHeading span {
-    font-size: var(--text-xs);
-  }
-  .boardFoot {
-    font-size: var(--text-xs);
-  }
+.reviewActions > button:first-child,
+.reviewActions > button:last-child {
+  flex: 0 0 56px;
+  padding: 0;
 }
+.reviewActions > button:nth-child(2) {
+  flex: 1;
+}
+
+/* ---- ⋯ menu sheet ---- */
+.menuDialog {
+  width: 100%;
+  max-width: 480px;
+  margin: auto auto 0;
+  border: none;
+  border-radius: 24px 24px 0 0;
+  padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+  background: var(--paper);
+}
+.menuDialog::backdrop {
+  background: rgba(38, 41, 43, 0.35);
+}
+.menuList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.menuList button {
+  width: 100%;
+}
+.danger {
+  color: var(--danger);
+}
+.closeMenu {
+  margin-top: 4px;
+}
+
+/* ---- Result ---- */
+.resultCenter {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+.resultCenter h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.resultCenter p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 16px;
+}
+.celebration {
+  width: 150px;
+  height: 160px;
+}
+.scoreCard {
+  display: flex;
+  border-radius: 16px;
+  background: var(--paper);
+  overflow: hidden;
+}
+.scoreSide {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scoreSide + .scoreSide {
+  border-left: 1.5px solid var(--line-soft);
+}
+.scoreLabel {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.scoreValue {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.scoreNote {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.resignCard {
+  justify-content: center;
+  padding: 18px;
+  font-weight: 700;
+}
+.resultButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.menuBack {
+  align-self: center;
+}
+
 @media (max-height: 700px) {
-  .boardFoot {
-    display: none;
+  .screen {
+    gap: 10px;
+    padding-top: 12px;
+    padding-bottom: 16px;
   }
-  .boardStage {
-    grid-template-rows: auto minmax(0, 1fr);
+  .boardArea {
+    gap: 10px;
   }
 }
-/* A landscape phone uses the same board-left/control-right arrangement as a desktop. */
-@media (max-height: 500px) and (orientation: landscape) {
-  .header {
-    flex-basis: 40px;
+
+@media (max-height: 700px) {
+  .resultScreen {
+    gap: 14px;
   }
-  .headerMeta {
-    display: none;
+  .celebration {
+    width: 110px;
+    height: 118px;
   }
-  .back {
-    min-height: 34px;
-    padding: 5px 12px;
-    font-size: var(--text-xs);
-  }
-  .gameArea {
-    grid-template-columns: minmax(0, 1fr) clamp(240px, 40vw, 300px);
-    gap: 12px;
-    padding-top: 8px;
-  }
-  .boardStage {
-    grid-template-rows: minmax(0, 1fr);
-  }
-  .boardHeading {
-    display: none;
+  .resultCenter h2 {
+    font-size: 36px;
   }
 }

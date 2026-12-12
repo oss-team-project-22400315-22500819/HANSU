@@ -1,0 +1,81 @@
+.screen {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.brand {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: max(56px, env(safe-area-inset-top)) 24px 0;
+}
+
+/* The board takes the space between the lettering and the button sheet. */
+.heroArea {
+  flex: 1;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 24px;
+}
+.hero {
+  width: min(300px, 100%);
+  height: 100%;
+  max-height: 300px;
+  transform: rotate(-6deg);
+}
+
+.sheet {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 24px max(36px, env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  background: #fffef8;
+  box-shadow: 0 -8px 24px rgba(38, 41, 43, 0.06);
+}
+.sheet > button {
+  width: 100%;
+}
+
+.subActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.linkBtn {
+  color: var(--bamboo);
+}
+.dot {
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+/* Short phones (e.g. 375×667): tighten spacing so every button stays on screen. */
+@media (max-height: 700px) {
+  .brand {
+    gap: 6px;
+    padding-top: max(28px, env(safe-area-inset-top));
+  }
+  .brand svg:first-child {
+    width: 120px;
+    height: auto;
+  }
+  .heroArea {
+    padding: 8px 24px;
+  }
+  .sheet {
+    gap: 8px;
+    padding-top: 18px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}

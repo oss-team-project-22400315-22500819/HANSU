@@ -7,7 +7,9 @@ import { GoldenBurst } from './GoldenBurst'
 import { TerritoryOverlay } from './TerritoryOverlay'
 import styles from './GoBoard.module.css'
 
+// Margin around the grid for coordinates; 19x19 uses a thinner one so the grid gets more room
 const PADDING = 32
+const PADDING_19 = 18
 const COORD_LETTERS = 'ABCDEFGHJKLMNOPQRST'
 
 function getStarPoints(size: number): [number, number][] {
@@ -80,9 +82,10 @@ export default function GoBoard() {
   }, [board, size])
 
   const cellSize = size <= 9 ? 52 : size <= 13 ? 40 : 28
-  const boardPx = cellSize * (size - 1) + PADDING * 2
+  const pad = size >= 19 ? PADDING_19 : PADDING
+  const boardPx = cellSize * (size - 1) + pad * 2
   const sr = cellSize * 0.455
-  const toP = (i: number) => PADDING + i * cellSize
+  const toP = (i: number) => pad + i * cellSize
 
   /** Moves a single keyboard focus across intersections; Enter/Space requests a legal move through the reducer. */
   function handleIntersectionKeyDown(
@@ -172,14 +175,15 @@ export default function GoBoard() {
           />
           <text
             x={toP(i)}
-            y={13}
+            y={pad / 2}
             className={styles.coordText}
             textAnchor="middle"
+            dominantBaseline="central"
           >
             {COORD_LETTERS[i]}
           </text>
           <text
-            x={12}
+            x={pad / 2}
             y={toP(i)}
             className={styles.coordText}
             textAnchor="middle"
@@ -189,14 +193,15 @@ export default function GoBoard() {
           </text>
           <text
             x={toP(i)}
-            y={boardPx - 8}
+            y={boardPx - pad / 2}
             className={styles.coordText}
             textAnchor="middle"
+            dominantBaseline="central"
           >
             {COORD_LETTERS[i]}
           </text>
           <text
-            x={boardPx - 12}
+            x={boardPx - pad / 2}
             y={toP(i)}
             className={styles.coordText}
             textAnchor="middle"
@@ -333,7 +338,7 @@ export default function GoBoard() {
         historyLength={state.history.length}
         mode={mode}
         cellSize={cellSize}
-        padding={PADDING}
+        padding={pad}
         r={sr}
       />
     </svg>

@@ -1,0 +1,145 @@
+/* Shared building blocks for every screen. */
+.screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.spacer {
+  flex: 1;
+}
+
+.btn {
+  height: 64px;
+  border: none;
+  border-radius: var(--radius-xl);
+  font-size: 18px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+}
+.btnSm {
+  height: 56px;
+  border-radius: var(--radius-lg);
+  font-size: 16px;
+}
+.btnInk {
+  background: var(--ink);
+  color: var(--stone-white);
+}
+.btnInk:hover:not(:disabled) {
+  background: #3a3e40;
+}
+.btnBamboo {
+  background: var(--bamboo);
+  color: var(--stone-white);
+}
+.btnBamboo:hover:not(:disabled) {
+  background: var(--bamboo-dark);
+}
+.btnPaper {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+.btnPaper:hover:not(:disabled) {
+  border-color: #c9c6b8;
+}
+.btnOutline {
+  background: transparent;
+  color: var(--bamboo);
+  border: 1.5px solid var(--bamboo);
+}
+.btnOutline:hover:not(:disabled) {
+  background: var(--bamboo-tint);
+}
+.btnText {
+  height: 44px;
+  background: transparent;
+  border: none;
+  color: var(--ink-muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+.btnText:hover:not(:disabled) {
+  color: var(--bamboo);
+}
+
+.iconBtn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+.iconBtn:hover:not(:disabled) {
+  background: var(--bamboo-tint);
+}
+.iconBtn:disabled {
+  opacity: 0.4;
+}
+
+.card {
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cardGood {
+  background: var(--bamboo-tint);
+}
+.cardBad {
+  background: var(--danger-tint);
+}
+.cardTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.cardText {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+/* Wooden frame that wraps any board svg */
+.boardFrame {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ecca93, #e2b676);
+  border: 1px solid #b88b51;
+  box-shadow: 0 5px 0 #ac8050, 0 14px 22px -14px rgba(96, 70, 45, 0.5);
+  overflow: hidden;
+}
+
+.progress {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+.progressFill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--bamboo);
+}
