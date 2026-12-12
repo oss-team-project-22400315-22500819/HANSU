@@ -49,11 +49,12 @@ export async function readJson<T>(res: Response): Promise<T> {
   return body as T
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
+async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal,
   })
   return readJson<T>(res)
 }
@@ -70,9 +71,10 @@ export async function requestKatagoMove(
 export async function analyzePosition(
   boardSize: BoardSize,
   moves: BoardMove[],
+  signal?: AbortSignal,
 ): Promise<AnalyzeResponse> {
   const req: AnalyzeRequest = { boardSize, moves }
-  return post('/api/analyze', req)
+  return post('/api/analyze', req, signal)
 }
 
 export async function checkKatagoHealth(): Promise<HealthResponse> {

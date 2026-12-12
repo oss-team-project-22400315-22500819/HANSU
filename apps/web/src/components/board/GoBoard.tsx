@@ -1,4 +1,5 @@
 import { useMemo, useState, type KeyboardEvent } from 'react'
+import type { HintArea } from '@hansu/shared'
 import { findGroup } from '../../game/logic'
 import { useGameContext } from '../../hooks/useGameContext'
 import { StoneFace } from './StoneFace'
@@ -42,8 +43,13 @@ function getStarPoints(size: number): [number, number][] {
   ]
 }
 
+export interface BoardHint {
+  area?: HintArea
+  point?: { x: number; y: number }
+}
+
 /** Renders the position and accessible intersection targets; the reducer validates each move. */
-export default function GoBoard() {
+export default function GoBoard({ hint }: { hint?: BoardHint }) {
   const { state, dispatch } = useGameContext()
   const {
     board,
@@ -116,12 +122,14 @@ export default function GoBoard() {
     targets?.[nextY * size + nextX]?.focus()
   }
 
+  const hasHint = Boolean(hint?.area || hint?.point)
+
   return (
     <svg
       className={styles.board}
       viewBox={`0 0 ${boardPx} ${boardPx}`}
       role="group"
-      aria-label={`${size}줄 바둑판, 방향키로 위치 선택, Enter로 착수`}
+      aria-label={`${size}줄 바둑판, 방향키로 위치 선택, Enter로 착수${hasHint ? ', 힌트 표시 중' : ''}`}
     >
       <defs>
         <radialGradient id="bG" cx="32%" cy="22%" r="78%">
@@ -291,6 +299,35 @@ export default function GoBoard() {
             fill={currentPlayer === 1 ? 'url(#bG)' : 'url(#wG)'}
             opacity=".5"
           />
+        </g>
+      )}
+      {hint && (
+        <g pointerEvents="none">
+          {hint.area && (
+            <rect
+              x={toP(hint.area.x0) - cellSize / 2}
+              y={toP(hint.area.y0) - cellSize / 2}
+              width={(hint.area.x1 - hint.area.x0 + 1) * cellSize}
+              height={(hint.area.y1 - hint.area.y0 + 1) * cellSize}
+              rx={cellSize * 0.4}
+              fill="#9cc285"
+              fillOpacity={0.4}
+              stroke="#3f6b3a"
+              strokeWidth={2.5}
+              strokeDasharray="8 6"
+            />
+          )}
+          {hint.point && (
+            <circle
+              cx={toP(hint.point.x)}
+              cy={toP(hint.point.y)}
+              r={sr * 1.15}
+              fill="#9cc285"
+              fillOpacity={0.35}
+              stroke="#3f6b3a"
+              strokeWidth={3}
+            />
+          )}
         </g>
       )}
       {!disabled &&
