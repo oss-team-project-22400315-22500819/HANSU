@@ -44,12 +44,11 @@ export function placeStone(
   prevBoard: Board | null
 ): { board: Board; captured: number } | null {
   const size = board.length
-  if (board[y][x] !== 0) return null // occupied
+  if (board[y][x] !== 0) return null
 
   const newBoard = cloneBoard(board)
   newBoard[y][x] = player as Stone
 
-  // Check captures of opponent groups
   const opponent = -player as Stone
   let totalCaptured = 0
 
@@ -77,7 +76,7 @@ export function placeStone(
     const same = newBoard.every((row, j) =>
       row.every((cell, i) => cell === prevBoard[j][i])
     )
-    if (same) return null // ko violation
+    if (same) return null
   }
 
   return { board: newBoard, captured: totalCaptured }
@@ -98,7 +97,6 @@ export function score(
     for (let x = 0; x < size; x++) {
       if (board[y][x] !== 0 || visited[y][x]) continue
 
-      // BFS to find empty region
       const region: [number, number][] = []
       const borders = new Set<number>()
       const queue: [number, number][] = [[x, y]]

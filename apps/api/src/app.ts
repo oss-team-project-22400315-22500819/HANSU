@@ -16,7 +16,6 @@ export interface AppDeps {
   visits?: VisitConfig
 }
 
-// 테스트하기 쉽게 서버 실행(index.ts)과 분리
 export async function handleRequest(req: Request, deps: AppDeps): Promise<Response> {
   const { pathname } = new URL(req.url)
   const route = `${req.method} ${pathname}`
