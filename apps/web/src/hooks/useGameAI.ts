@@ -5,14 +5,15 @@ import { selectMove } from '../game/ai/heuristicAi'
 import type { AiLevel } from '@hansu/shared'
 import { requestKatagoMove, toBoardMoves, toBoardSize } from '../services/katagoApi'
 
-/** Fixed until a level picker exists (2 = 초급) */
-const KATAGO_LEVEL: AiLevel = 2
-
 function isKatagoMode(mode: string): boolean {
   return mode === 'katago-black' || mode === 'katago-white'
 }
 
-export function useGameAI(state: GameState, dispatch: React.Dispatch<GameAction>) {
+export function useGameAI(
+  state: GameState,
+  dispatch: React.Dispatch<GameAction>,
+  level: AiLevel = 2,
+) {
   const aiThinking = useRef(false)
   const stateRef = useRef(state)
 
@@ -36,7 +37,7 @@ export function useGameAI(state: GameState, dispatch: React.Dispatch<GameAction>
       const s = stateRef.current
 
       Promise.resolve()
-        .then(() => requestKatagoMove(toBoardSize(s.size), toBoardMoves(s.moves), KATAGO_LEVEL))
+        .then(() => requestKatagoMove(toBoardSize(s.size), toBoardMoves(s.moves), level))
         .then(({ move }) => {
           if (move.pass) dispatch({ type: 'PASS' })
           else dispatch({ type: 'PLACE_STONE', x: move.x, y: move.y })
@@ -68,5 +69,5 @@ export function useGameAI(state: GameState, dispatch: React.Dispatch<GameAction>
       }, 300)
       return () => { clearTimeout(timer); aiThinking.current = false }
     }
-  }, [state.history.length, state.currentPlayer, state.aiMode, state.mode, state.gameOver, dispatch])
+  }, [state.history.length, state.currentPlayer, state.aiMode, state.mode, state.gameOver, dispatch, level])
 }
