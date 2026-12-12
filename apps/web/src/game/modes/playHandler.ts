@@ -182,8 +182,7 @@ export function handleAcceptCount(state: GameState): GameState {
     countingTerritory: null,
     countingRequester: null,
     countingDeadStones: [],
-    countingBlackScore: 0,
-    countingWhiteScore: 0,
+    // Scores are kept so the result screen can show them
     history: [...state.history, state.board],
   };
 }

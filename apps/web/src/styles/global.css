@@ -1,36 +1,51 @@
 :root {
-  font-family: "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   color: #26292b;
   background: #f5f3eb;
   font-synthesis: none;
 
-  /* ---- Type scale: five steps, nothing in between ---- */
+  --font-display: "Jua", "Noto Sans KR", sans-serif;
+
+  /* ---- Type scale ---- */
   --text-xs: 12px;
   --text-sm: 14px;
   --text-md: 16px;
   --text-lg: 20px;
   --text-xl: 28px;
 
-  /* ---- Radius: three steps, plus pills and circles ---- */
+  /* ---- Radius ---- */
   --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-md: 12px;
   --radius-lg: 16px;
+  --radius-xl: 18px;
   --radius-pill: 999px;
 
-  /* ---- Colour ---- */
+  /* ---- Colour: 먹 · 한지 · 대나무 ---- */
   --ink: #26292b;
-  --ink-muted: #5d5f5a; /* 5.82:1 on --canvas */
-  --ink-faint: #73756f; /* 4.2:1 on --canvas, decorative labels only */
-  --primary: #2f3437;
-  --primary-dark: #1d2123;
-  --primary-tint: #eceae2;
-  --line: #dfddd2;
+  --ink-muted: #5d5f5a;
+  --ink-faint: #73756f;
   --paper: #fffef8;
   --canvas: #f5f3eb;
-  --accent: #a84d15; /* 5.06:1 on --canvas */
-  --accent-bright: #e2893f; /* decorative marks only */
-  --accent-tint: #fcecdc;
+  --line: #dfddd2;
+  --line-soft: #eceae2;
+  --stone-white: #fbfaf4;
+  --bamboo: #3f6b3a;
+  --bamboo-dark: #2f4f2e;
+  --bamboo-leaf: #5b8c51;
+  --bamboo-sprout: #9cc285;
+  --bamboo-tint: #e7efd9;
+  --wood: #e8c48a;
+  --blush: #e9a07a;
+  --accent-bright: #e2893f;
   --danger: #8f4a32;
+  --danger-tint: #f6ebe2;
+
+  /* legacy aliases kept for board components */
+  --primary: var(--bamboo);
+  --primary-dark: var(--bamboo-dark);
+  --primary-tint: var(--bamboo-tint);
+  --accent: #a84d15;
+  --accent-tint: #fcecdc;
 }
 *,
 *::before,
@@ -43,8 +58,7 @@ body {
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
-  background:
-    radial-gradient(ellipse at 15% 10%, #ece8dc 0, transparent 50%), var(--canvas);
+  background: #ebe8dd;
   -webkit-font-smoothing: antialiased;
 }
 button {
