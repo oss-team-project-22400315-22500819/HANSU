@@ -2,14 +2,13 @@ import { isAbsolute, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export interface EngineConfig {
-  /** 서버 시작 시 KataGo를 자동으로 띄울지 */
   autoStart: boolean
   katagoPath: string
   modelPath: string
   configPath: string
 }
 
-/** KataGo 실행 파일·모델·설정은 모노레포 루트의 infra/katago에 둔다 (apps/api 기준 상대 경로) */
+/** apps/api 기준 상대 경로 */
 export const KATAGO_DIR = '../../infra/katago'
 
 function pathFromEnv(value: string | undefined, fallback: string, baseDir: string): string {

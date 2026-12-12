@@ -20,6 +20,7 @@
       "name": "@hansu/web",
       "version": "0.0.0",
       "dependencies": {
+        "@hansu/shared": "workspace:*",
         "gsap": "^3.15.0",
         "react": "^19.2.5",
         "react-dom": "^19.2.5",

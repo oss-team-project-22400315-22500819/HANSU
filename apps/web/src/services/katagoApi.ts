@@ -1,33 +1,52 @@
+import type {
+  AiLevel,
+  AnalyzeRequest,
+  AnalyzeResponse,
+  ApiError,
+  BoardMove,
+  BoardSize,
+  HealthResponse,
+  MoveRequest,
+  MoveResponse,
+} from '@hansu/shared'
+import { isBoardSize } from '@hansu/shared'
+import type { Move } from '../game/types'
+
 const API_BASE = ''
 
-export interface KataGoConfig {
-  katagoPath?: string
-  modelPath: string
-  configPath: string
-  /** Optional full argv override for the analysis engine. */
-  argv?: string[]
+/** Passes must be kept: the server derives whose turn it is from the sequence. */
+export function toBoardMoves(moves: readonly Move[]): BoardMove[] {
+  return moves.map((m) =>
+    m.pass ? { x: 0, y: 0, player: m.player, pass: true } : { x: m.x, y: m.y, player: m.player },
+  )
 }
 
-/**
- * Parses a JSON response, turning proxy and network failures into readable errors.
- *
- * Vite's dev proxy answers 502 with an empty body when the backend is down, so a bare
- * `res.json()` threw "Unexpected end of JSON input" and hid the actual cause.
- */
+export function toBoardSize(size: number): BoardSize {
+  if (!isBoardSize(size)) throw new Error(`지원하지 않는 바둑판 크기입니다: ${size}줄`)
+  return size
+}
+
+/** Vite's dev proxy answers 502 with an empty body when the backend is down. */
 async function readJson<T>(res: Response): Promise<T> {
   const text = await res.text()
   if (!text) {
     throw new Error(
       res.status === 502 || res.status === 504
-        ? `백엔드 서버가 실행 중이 아닙니다 (${res.status}). 먼저 실행하세요: bun run dev:api`
+        ? 'AI 서버에 연결할 수 없습니다'
         : `빈 응답 (HTTP ${res.status})`,
     )
   }
+  let body: unknown
   try {
-    return JSON.parse(text) as T
+    body = JSON.parse(text)
   } catch {
     throw new Error(`JSON 형식이 아닌 응답 (HTTP ${res.status}): ${text.slice(0, 120)}`)
   }
+  if (!res.ok) {
+    const message = (body as Partial<ApiError>).error
+    throw new Error(message ?? `요청 실패 (HTTP ${res.status})`)
+  }
+  return body as T
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {
@@ -39,72 +58,24 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return readJson<T>(res)
 }
 
-export async function startKatago(
-  config: KataGoConfig,
-): Promise<{ success: boolean; error?: string }> {
-  return post('/api/katago/start', config)
-}
-
-export async function stopKatago(): Promise<void> {
-  await fetch(`${API_BASE}/api/katago/stop`, { method: 'POST' })
-}
-
 export async function requestKatagoMove(
-  boardSize: number,
-  moves: [string, string][],
-  color: string,
-  komi: number,
-): Promise<{ success: boolean; move: string; error?: string }> {
-  return post('/api/move', { boardSize, moves, color, komi })
-}
-
-export async function checkKatagoHealth(): Promise<{
-  status: string
-  katagoRunning: boolean
-  analysisRunning: boolean
-}> {
-  const res = await fetch(`${API_BASE}/api/health`)
-  return readJson(res)
-}
-
-/* ---- Analysis engine (real win rate / score lead from MCTS + neural net) ---- */
-
-export interface AnalysisMove {
-  move: string
-  winRate: number
-  scoreLead: number
-  visits: number
-  order: number
-}
-
-export interface AnalysisResponse {
-  success: boolean
-  error?: string
-  /** Win rate for black, 0..1. */
-  blackWinRate?: number
-  /** Score lead for black in points. */
-  blackLead?: number
-  blackLeadStdev?: number | null
-  visits?: number
-  currentPlayer?: 'B' | 'W'
-  moves?: AnalysisMove[]
-}
-
-export async function startAnalysis(
-  config: KataGoConfig,
-): Promise<{ success: boolean; error?: string; stderr?: string }> {
-  return post('/api/analysis/start', config)
-}
-
-export async function stopAnalysis(): Promise<void> {
-  await fetch(`${API_BASE}/api/analysis/stop`, { method: 'POST' })
+  boardSize: BoardSize,
+  moves: BoardMove[],
+  level: AiLevel,
+): Promise<MoveResponse> {
+  const req: MoveRequest = { boardSize, moves, level }
+  return post('/api/move', req)
 }
 
 export async function analyzePosition(
-  boardSize: number,
-  moves: [string, string][],
-  komi: number,
-  maxVisits?: number,
-): Promise<AnalysisResponse> {
-  return post('/api/analyze', { boardSize, moves, komi, maxVisits })
+  boardSize: BoardSize,
+  moves: BoardMove[],
+): Promise<AnalyzeResponse> {
+  const req: AnalyzeRequest = { boardSize, moves }
+  return post('/api/analyze', req)
+}
+
+export async function checkKatagoHealth(): Promise<HealthResponse> {
+  const res = await fetch(`${API_BASE}/api/health`)
+  return readJson(res)
 }

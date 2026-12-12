@@ -15,7 +15,6 @@ const WEAK_SETTINGS: Record<1 | 2 | 3, { bestRate: number; topK: number; tempera
   3: { bestRate: 0.5, topK: 10, temperature: 0.9 },
 }
 
-/** 4단계에서 허용하는 최선 대비 손해 (집) */
 const STRONG_MAX_LOSS = 1.5
 
 function weightedPick<T>(items: T[], weights: number[], rng: Rng): T {
@@ -32,7 +31,6 @@ const isPass = (move: string) => move.toLowerCase() === 'pass'
 /** KataGo가 돌을 던지라고 해도(resign) 앱에서는 패스로 처리 */
 const normalize = (move: string) => (move.toLowerCase() === 'resign' ? 'pass' : move)
 
-/** 분석 결과에서 난이도에 맞는 수를 고른다. 반환: "D4" 또는 "pass" */
 export function chooseMove(analysis: EngineAnalysis, level: AiLevel, boardSize: number, rng: Rng = Math.random): string {
   const best = analysis.candidates[0]
   if (!best) return 'pass'

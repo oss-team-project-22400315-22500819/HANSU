@@ -3,9 +3,8 @@ import type { AppDeps } from '../app'
 import { CLIENT_CLOSED, error, json, readJson } from '../http'
 import { checkBoardSize, checkMoves } from '../validate'
 
-/** 형세 분석 탐색량. 클라이언트가 정하지 못하게 서버에서 고정 (서버 보호) */
+/** 서버 보호를 위해 클라이언트가 정하지 못하게 고정 */
 export const ANALYZE_VISITS = 200
-/** 화면에 보여 줄 추천 수 개수 */
 export const MAX_CANDIDATES = 3
 
 export async function handleAnalyze(req: Request, deps: AppDeps): Promise<Response> {
@@ -37,6 +36,7 @@ export async function handleAnalyze(req: Request, deps: AppDeps): Promise<Respon
       toPlay: analysis.currentPlayer === 'B' ? 1 : -1,
       blackWinRate: analysis.blackWinRate,
       blackLead: analysis.blackLead,
+      visits: analysis.visits,
       candidates,
     }
     return json(res)

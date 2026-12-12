@@ -11,12 +11,13 @@ describe('POST /api/analyze', () => {
       currentPlayer: 'W',
       blackWinRate: 0.7,
       blackLead: 3.5,
+      visits: 180,
       candidates: [candidate('C3', 3), candidate('pass', 4), candidate('G7', 5), candidate('A1', 9)],
     })
     const res = await handleRequest(post('/api/analyze', valid), { engine })
     expect(res.status).toBe(200)
     const body = (await res.json()) as AnalyzeResponse
-    expect(body).toMatchObject({ toPlay: -1, blackWinRate: 0.7, blackLead: 3.5 })
+    expect(body).toMatchObject({ toPlay: -1, blackWinRate: 0.7, blackLead: 3.5, visits: 180 })
     expect(body.candidates).toEqual([
       { pass: false, x: 2, y: 6, rank: 1, blackWinRate: 0.5, blackLead: 3 },
       { pass: true, rank: 2, blackWinRate: 0.5, blackLead: 4 },

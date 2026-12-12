@@ -1,9 +1,5 @@
 /**
- * KataGo 분석 엔진 연결.
- *
- * `katago analysis`를 자식 프로세스로 띄우고, 한 줄에 JSON 하나씩 주고받는다.
- *   요청: {"id":"3","moves":[["B","D4"]],"komi":6.5,"boardXSize":19,...}
- *   응답: {"id":"3","rootInfo":{...},"moveInfos":[...]}
+ * `katago analysis`를 자식 프로세스로 띄우고 한 줄에 JSON 하나씩 주고받는다.
  * 여러 요청을 동시에 보낼 수 있고, 응답은 id로 짝을 맞춘다.
  */
 import type { GtpColor } from '@hansu/shared'
@@ -13,7 +9,7 @@ export interface EngineStartOptions {
   katagoPath: string
   modelPath: string
   configPath: string
-  /** 실행 명령을 통째로 바꿀 때 (테스트에서 가짜 엔진 실행용) */
+  /** 테스트에서 가짜 엔진 실행용 */
   argv?: string[]
 }
 
@@ -81,7 +77,6 @@ export class KataGoEngine {
     this.rejectAll('KataGo 엔진이 종료되었습니다')
   }
 
-  /** 엔진이 시작에 실패했을 때 원인을 보기 위한 최근 stderr */
   getStderrTail(lines = 5): string {
     return this.stderrTail.slice(-lines).join('\n')
   }
@@ -125,7 +120,6 @@ export class KataGoEngine {
     })
   }
 
-  /** 진행 중인 요청을 KataGo에서 멈추고, 호출한 쪽에는 취소로 알린다 */
   private cancel(id: string): void {
     const pending = this.pending.get(id)
     if (!pending) return
@@ -206,7 +200,6 @@ export class KataGoEngine {
 
 const num = (v: unknown, fallback = 0): number => (typeof v === 'number' ? v : fallback)
 
-/** KataGo 응답 한 줄 → EngineAnalysis (흑 기준). 쓸 수 없는 모양이면 null */
 export function parseAnalysis(data: Record<string, unknown>): EngineAnalysis | null {
   const root = data.rootInfo as Record<string, unknown> | undefined
   if (!root || typeof root.winrate !== 'number') return null

@@ -2,27 +2,14 @@ import { useEffect, useRef } from 'react'
 import type { GameState } from '../game/types'
 import type { GameAction } from '../game/reducer'
 import { selectMove } from '../game/ai/heuristicAi'
-import { requestKatagoMove } from '../services/katagoApi'
-import { moveToGtp, gtpToMove } from '../game/gtpCoords'
+import type { AiLevel } from '@hansu/shared'
+import { requestKatagoMove, toBoardMoves, toBoardSize } from '../services/katagoApi'
+
+/** Fixed until a level picker exists (2 = 초급) */
+const KATAGO_LEVEL: AiLevel = 2
 
 function isKatagoMode(mode: string): boolean {
   return mode === 'katago-black' || mode === 'katago-white'
-}
-
-/**
- * Convert game move history to GTP format for KataGo.
- *
- * Passes are preserved as the literal "pass". Dropping them would desynchronise the
- * colour of every move after the pass, because GTP replays the sequence in order.
- */
-function buildGtpMoves(state: GameState): [string, string][] {
-  return state.moves.map(
-    (m) =>
-      [
-        m.player === 1 ? 'B' : 'W',
-        m.pass ? 'pass' : moveToGtp(m.x, m.y, state.size),
-      ] as [string, string],
-  )
 }
 
 export function useGameAI(state: GameState, dispatch: React.Dispatch<GameAction>) {
@@ -46,23 +33,16 @@ export function useGameAI(state: GameState, dispatch: React.Dispatch<GameAction>
     aiThinking.current = true
 
     if (isKatagoMode(state.aiMode)) {
-      // KataGo via backend API (async)
       const s = stateRef.current
-      const color = s.currentPlayer === 1 ? 'B' : 'W'
-      const gtpMoves = buildGtpMoves(s)
 
-      requestKatagoMove(s.size, gtpMoves, color, s.komi)
-        .then((result) => {
-          if (result.success && result.move && result.move.toUpperCase() !== 'PASS') {
-            const [x, y] = gtpToMove(result.move, s.size)
-            dispatch({ type: 'PLACE_STONE', x, y })
-          } else {
-            dispatch({ type: 'PASS' })
-          }
+      Promise.resolve()
+        .then(() => requestKatagoMove(toBoardSize(s.size), toBoardMoves(s.moves), KATAGO_LEVEL))
+        .then(({ move }) => {
+          if (move.pass) dispatch({ type: 'PASS' })
+          else dispatch({ type: 'PLACE_STONE', x: move.x, y: move.y })
         })
         .catch((err) => {
-          // The backend may be down or the engine not started. Fall back to the
-          // local AI so the game stays playable instead of silently passing.
+          // Keep the game playable when the backend is down
           console.warn('KataGo unavailable, using local AI:', err)
           const prevBoard =
             s.history.length > 0 ? s.history[s.history.length - 1] : null
