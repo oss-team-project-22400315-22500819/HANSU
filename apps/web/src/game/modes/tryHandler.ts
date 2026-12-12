@@ -39,8 +39,8 @@ export function handleEnterTry(state: GameState): GameState {
     savedHistory: state.history,
     savedReviewIndex: state.reviewIndex,
     savedLastMove: state.lastMove,
-    savedGameOver: state.gameOver,
-    savedWinner: state.winner,
+    savedGameOver: state.mode === 'review' ? state.savedGameOver : state.gameOver,
+    savedWinner: state.mode === 'review' ? state.savedWinner : state.winner,
     history: [],
     gameOver: false,
     winner: null,
@@ -58,7 +58,7 @@ export function handleExitTry(state: GameState): GameState {
     history: state.savedHistory,
     reviewIndex: state.savedReviewIndex,
     lastMove: state.savedLastMove,
-    gameOver: state.savedGameOver,
-    winner: state.savedWinner,
+    gameOver: targetMode === 'review' ? false : state.savedGameOver,
+    winner: targetMode === 'review' ? null : state.savedWinner,
   }
 }

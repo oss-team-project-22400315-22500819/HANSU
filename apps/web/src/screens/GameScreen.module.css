@@ -153,6 +153,10 @@
 .muted {
   color: var(--ink-muted);
 }
+.analysisProgress {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
 .reviewActions {
   display: flex;
   gap: 10px;
