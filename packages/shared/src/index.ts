@@ -5,9 +5,18 @@ export * from './go/coords'
 export * from './go/rules'
 export * from './go/board'
 export * from './go/count'
+export * from './go/puzzle'
 export * from './ai/level'
 export type { ApiError } from './api/error'
 export type { HealthResponse } from './api/health'
 export type { MoveRequest, MoveResponse } from './api/move'
 export type { AnalyzeRequest, AnalyzeResponse, Candidate } from './api/analyze'
 export type { CountRequest, CountResponse } from './api/count'
+export type {
+  PuzzleListResponse,
+  PuzzleNode,
+  PuzzleResponse,
+  PuzzleSource,
+  PuzzleSummary,
+  PuzzleView,
+} from './api/puzzle'
