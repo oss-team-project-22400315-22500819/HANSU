@@ -2,11 +2,13 @@ import { existsSync } from 'node:fs'
 import { handleRequest } from './app'
 import { engineConfigFromEnv } from './config'
 import { KataGoEngine } from './katago/engine'
+import { createPuzzleService } from './puzzles/service'
 
 const engine = new KataGoEngine()
+const puzzles = createPuzzleService()
 const port = Number(process.env.PORT ?? 3001)
 
-const server = Bun.serve({ port, fetch: (req) => handleRequest(req, { engine }) })
+const server = Bun.serve({ port, fetch: (req) => handleRequest(req, { engine, puzzles }) })
 console.log(`API 서버 실행 중: http://localhost:${server.port}`)
 
 function startEngine(): void {
