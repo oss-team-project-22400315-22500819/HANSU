@@ -13,3 +13,9 @@
     box-shadow: 0 0 0 1px var(--line-soft), 0 24px 60px -30px rgba(38, 41, 43, 0.25);
   }
 }
+/* PC: 대국 화면만 넓게 써서 바둑판을 키운다 */
+@media (min-width: 900px) {
+  .containerWide {
+    width: min(1120px, 100%);
+  }
+}

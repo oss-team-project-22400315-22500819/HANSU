@@ -60,7 +60,7 @@ export default function GameScreen({
     : state.mode
 
   return (
-    <main className={`${styles.screen} ${view === 'result' ? styles.resultScreen : ''}`}>
+    <main className={`${styles.screen} ${view === 'result' ? styles.resultScreen : styles.boardLayout}`}>
       {view === 'result' ? (
         <ResultView
           state={state}
