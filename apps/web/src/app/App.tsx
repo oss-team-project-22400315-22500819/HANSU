@@ -97,7 +97,7 @@ export default function App() {
       : `AI 대국 · ${LEVEL_LABELS[gameConfig.level - 1]}`
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${screen === 'game' ? styles.containerWide : ''}`}>
       {screen === 'start' && (
         <StartScreen
           onPlayAi={() => handleOpenSetup('ai')}
